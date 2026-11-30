@@ -2,10 +2,65 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'" />
   <title>일정 비서</title>
+  <link rel="stylesheet" href="../node_modules/fullcalendar/skeleton.css" />
+  <link rel="stylesheet" href="../node_modules/fullcalendar/themes/classic/theme.css" />
+  <link rel="stylesheet" href="../node_modules/fullcalendar/themes/classic/palette.css" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <h1>일정 비서</h1>
-  <p>준비 중...</p>
+  <div id="missed" class="missed" hidden>
+    <div><strong>놓친 알림</strong> <span id="missed-list"></span></div>
+    <button id="missed-ok" type="button">확인</button>
+  </div>
+
+  <main class="layout">
+    <section id="calendar" class="calendar"></section>
+
+    <aside class="todos">
+      <h2>오늘 할 일</h2>
+      <form id="todo-form" class="todo-form">
+        <input id="todo-title" type="text" placeholder="까먹으면 안 되는 일" required />
+        <input id="todo-due" type="datetime-local" title="알림 시간 (선택)" />
+        <button type="submit">추가</button>
+      </form>
+      <p id="todo-error" class="error" hidden></p>
+      <ul id="todo-list" class="todo-list"></ul>
+    </aside>
+  </main>
+
+  <dialog id="event-dialog">
+    <form id="event-form" method="dialog">
+      <h3 id="dialog-title">일정</h3>
+      <label>제목 <input id="ev-title" type="text" required /></label>
+      <label class="inline"><input id="ev-allday" type="checkbox" /> 종일</label>
+      <label>시작 <input id="ev-start" type="datetime-local" required /></label>
+      <label>끝 <input id="ev-end" type="datetime-local" /></label>
+      <label>알림
+        <select id="ev-remind">
+          <option value="0">시작할 때</option>
+          <option value="5">5분 전</option>
+          <option value="10" selected>10분 전</option>
+          <option value="30">30분 전</option>
+          <option value="60">1시간 전</option>
+          <option value="1440">하루 전</option>
+        </select>
+      </label>
+      <label>메모 <textarea id="ev-notes" rows="3"></textarea></label>
+      <p id="ev-error" class="error" hidden></p>
+      <div class="buttons">
+        <button id="ev-delete" type="button" class="danger" hidden>삭제</button>
+        <span class="spacer"></span>
+        <button id="ev-cancel" type="button">취소</button>
+        <button id="ev-save" type="submit">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../node_modules/fullcalendar/all/global.js"></script>
+  <script src="../node_modules/fullcalendar/themes/classic/global.js"></script>
+  <script src="../node_modules/fullcalendar/locales/ko/global.js"></script>
+  <script src="renderer.js"></script>
 </body>
 </html>

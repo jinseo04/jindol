@@ -1,0 +1,63 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+  color: #1f2430;
+  background: #f5f6f8;
+  display: flex;
+  flex-direction: column;
+}
+
+.layout { flex: 1; min-height: 0; display: flex; gap: 16px; padding: 16px; }
+.calendar { flex: 1; min-width: 0; background: #fff; border-radius: 10px; padding: 12px; }
+.todos {
+  width: 300px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.todos h2 { margin: 0 0 12px; font-size: 16px; }
+
+.todo-form { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.todo-form input[type='text'] { grid-column: 1 / -1; }
+.todo-list { list-style: none; margin: 12px 0 0; padding: 0; overflow-y: auto; }
+.todo-list li { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eceef2; }
+.todo-list .label { flex: 1; word-break: break-word; }
+.todo-list .due { display: block; font-size: 12px; color: #6b7280; }
+.todo-list li.overdue .due { color: #d93025; font-weight: 600; }
+.todo-list button { border: 0; background: none; cursor: pointer; color: #9aa0a6; font-size: 16px; }
+
+input[type='text'], input[type='datetime-local'], select, textarea {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid #d0d4db;
+  border-radius: 6px;
+  width: 100%;
+}
+button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #d0d4db; background: #fff; cursor: pointer; }
+button[type='submit'] { background: #4285f4; border-color: #4285f4; color: #fff; }
+button.danger { color: #d93025; border-color: #d93025; }
+
+.error { color: #d93025; margin: 6px 0 0; font-size: 13px; }
+
+.missed {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: #fff4e5; border-bottom: 1px solid #ffd8a8; padding: 8px 16px;
+}
+
+dialog { border: 0; border-radius: 12px; padding: 20px; width: 380px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25); }
+dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
+dialog h3 { margin: 0 0 12px; }
+dialog label { display: block; margin-bottom: 10px; font-size: 13px; color: #4b5563; }
+dialog label input, dialog label select, dialog label textarea { margin-top: 4px; color: #1f2430; }
+dialog label.inline { display: flex; align-items: center; gap: 6px; }
+dialog label.inline input { width: auto; margin: 0; }
+.buttons { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+.spacer { flex: 1; }
+
+[hidden] { display: none !important; }
+button { white-space: nowrap; }
+.todo-form input[type='datetime-local'] { min-width: 0; }
