@@ -81,3 +81,59 @@ button:active:not(:disabled) { transform: translateY(1px) scale(0.95); box-shado
 button:focus-visible { outline: 2px solid #4285f4; outline-offset: 2px; }
 button:disabled { opacity: 0.55; cursor: default; }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+
+/* ===== 둥글고 선명한 디자인 (앞의 규칙을 덮어쓴다) ===== */
+:root {
+  --accent: #2f7dff;
+  --accent-strong: #1b5fe0;
+  --danger: #ff3b30;
+  --sun: #ff5a4f;
+  --sat: #2f7dff;
+  --fc-classic-primary: #2f7dff;
+  --fc-classic-button: #2f7dff;
+  --fc-classic-button-border: #2f7dff;
+  --fc-classic-button-strong: #1b5fe0;
+  --fc-classic-button-strong-border: #1b5fe0;
+  --fc-classic-button-foreground: #ffffff;
+  --fc-classic-border: #edf0f6;
+  --fc-classic-today: transparent;
+  --fc-classic-highlight: #2f7dff1f;
+}
+body { background: #f2f5fb; }
+
+.layout { gap: 18px; padding: 18px; }
+.calendar, .todos { border-radius: 26px; box-shadow: 0 6px 24px rgba(40, 70, 140, 0.08); }
+.calendar { padding: 18px; }
+.todos { padding: 20px; }
+.todos h2 { font-size: 18px; }
+
+button { border-radius: 999px; padding: 7px 16px; font-weight: 600; border-color: #dbe3f3; background: #fff; }
+button[type='submit'] { background: var(--accent); border-color: var(--accent); }
+button.danger { color: var(--danger); border-color: var(--danger); }
+.calendar button { border-radius: 999px !important; margin: 0 2px; }
+
+input[type='text'], input[type='datetime-local'], input[type='date'], select, textarea { border-radius: 14px; border-color: #dbe3f3; padding: 9px 12px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #2f7dff55; border-color: var(--accent); }
+
+.pill { border: 0 !important; border-radius: 9px !important; font-weight: 600; font-size: 12px; padding: 1px 7px; margin: 1px 4px; }
+.pill.readonly { opacity: 0.85; font-style: italic; background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0 6px, transparent 6px 12px); }
+
+.day-num { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; margin: 4px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #1f2430; }
+.day-num.dow-0, .dow.dow-0 { color: var(--sun); }
+.day-num.dow-6, .dow.dow-6 { color: var(--sat); }
+.day-num.other { opacity: 0.35; }
+.day-num.today { background: var(--accent); color: #fff; }
+.dow { font-size: 13px; font-weight: 600; color: #6b7280; }
+
+.todo-list li { background: #f5f8fe; border: 0; border-radius: 16px; padding: 11px 14px; margin-bottom: 8px; align-items: center; }
+.todo-list input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--accent); }
+.todo-list li.overdue { background: #fff1f0; }
+.todo-list li.overdue .due { color: var(--danger); }
+
+.sync-bar { margin: 14px 18px 0; border: 0; border-radius: 16px; background: #e8f0ff; color: #2650b8; padding: 8px 14px; }
+.sync-bar.error-state { background: #ffecea; color: var(--danger); }
+.missed { margin: 14px 18px 0; border: 0; border-radius: 16px; }
+.example-note { margin: 0; }
+
+dialog { border-radius: 26px; padding: 24px; }
+.note { border-radius: 12px; }

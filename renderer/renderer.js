@@ -34,16 +34,27 @@ function addDays(dateStr, n) {
 }
 
 // ---------- 캘린더 ----------
+// 일정마다 제목으로 색을 정해서 같은 제목은 늘 같은 색이 된다 (선명한 채도)
+const EVENT_COLORS = ['#ff8a3d', '#2f9bff', '#2fcf6b', '#ff5c93', '#9b6bff', '#14b8c4'];
+function colorFor(title) {
+  let h = 0;
+  for (const ch of title) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return EVENT_COLORS[h % EVENT_COLORS.length];
+}
+
 function toCalendarEvent(e) {
+  const color = colorFor(e.title);
   return {
     id: e.id,
     title: e.title,
+    color,
+    contrastColor: '#ffffff',
     start: e.start,
     // FullCalendar의 종일 일정 end는 포함하지 않는 날짜(다음 날)다
     end: e.allDay ? addDays(e.end, 1) : e.end,
     allDay: e.allDay,
     editable: !e.readOnly,
-    classNames: e.readOnly ? ['readonly'] : [],
+    classNames: e.readOnly ? ['pill', 'readonly'] : ['pill'],
     extendedProps: { raw: e },
   };
 }
@@ -69,6 +80,15 @@ const calendar = new FullCalendar.Calendar($('calendar'), {
   },
   editable: true,
   nowIndicator: true,
+  eventDisplay: 'block',
+  views: { dayGridMonth: { displayEventTime: false } },
+  dayMaxEvents: 3,
+  dayHeaderContent: (arg) => ({ html: `<span class="dow dow-${arg.date.getDay()}">${arg.text}</span>` }),
+  dayCellTopContent: (arg) => {
+    const d = arg.date;
+    const cls = ['day-num', `dow-${d.getDay()}`, arg.isToday ? 'today' : '', arg.isOther ? 'other' : ''].join(' ');
+    return { html: `<span class="${cls}">${d.getDate()}</span>` };
+  },
   events: async (info) => {
     const list = await window.app.listEvents({ from: info.startStr, to: info.endStr });
     return list.map(toCalendarEvent);
