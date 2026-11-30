@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "일정 비서 화면 미리보기",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["dev-preview.js"],
+      "port": 5173
+    }
+  ]
+}
