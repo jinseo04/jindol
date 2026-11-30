@@ -104,6 +104,11 @@ function createSync({ store, client, now = () => new Date() }) {
       if (ev.readOnly || !isDirty(ev)) continue;
       const body = toGoogle(ev);
       const res = ev.googleId ? await client.patchEvent(ev.googleId, body) : await client.insertEvent(body);
+      if (!store.listEvents().some((e) => e.id === ev.id)) {
+        // 올리는 사이에 사용자가 지운 일정이면 방금 만든 Google 일정도 지운다
+        if (!ev.googleId) await client.deleteEvent(res.id);
+        continue;
+      }
       store.markSynced(ev.id, { googleId: res.id, syncedAt: ev.updatedAt });
       result.pushed++;
     }

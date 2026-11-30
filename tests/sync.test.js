@@ -262,3 +262,18 @@ test('다음 동기화는 저장된 syncToken을 사용한다', async () => {
   assert.ok(lists[1].syncToken);
   assert.equal(lists[1].timeMin, undefined);
 });
+
+test('올리는 도중 사용자가 그 일정을 지우면 Google에 만들어진 일정도 정리한다', async () => {
+  const w = world();
+  const store = w.newStore();
+  const e = store.addEvent(local);
+  const original = w.g.insertEvent;
+  w.g.insertEvent = async (body) => {
+    const res = await original(body);
+    store.deleteEvent(e.id);
+    return res;
+  };
+  await createSync({ store, client: w.g, now: w.now }).sync();
+  assert.equal(w.g.live().length, 0);
+  assert.equal(store.listEvents().length, 0);
+});
