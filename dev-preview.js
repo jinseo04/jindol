@@ -8,7 +8,7 @@ const path = require('node:path');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PREVIEW_PORT || 5173);
-const ALLOWED = [path.join(ROOT, 'renderer'), path.join(ROOT, 'node_modules', 'fullcalendar')];
+const ALLOWED = [path.join(ROOT, 'artifact'), path.join(ROOT, 'renderer'), path.join(ROOT, 'node_modules', 'fullcalendar')];
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',

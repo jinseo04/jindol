@@ -67,3 +67,9 @@ dialog label.inline input { width: auto; margin: 0; }
 [hidden] { display: none !important; }
 button { white-space: nowrap; }
 .todo-form input[type='datetime-local'] { min-width: 0; }
+
+@media (max-width: 760px) {
+  .layout { flex-direction: column; }
+  .todos { width: auto; }
+  .sync-bar { flex-wrap: wrap; }
+}
