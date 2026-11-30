@@ -34,6 +34,7 @@
     { id: id(), title: '약 챙기기', due: iso(0, 9), done: false, firedAt: null },
   ];
 
+  let syncCb = null;
   const listeners = [];
   const changed = () => listeners.forEach((cb) => cb());
   const fail = (msg) => Promise.reject(new Error(msg));
@@ -114,8 +115,13 @@
     getSyncStatus: async () => ({ connected: true, syncing: false, lastSyncAt: new Date().toISOString(), error: null }),
     connectGoogle: async () => {},
     disconnectGoogle: async () => {},
-    syncNow: async () => {},
-    onSyncStatus: () => {},
+    syncNow: async () => {
+      // 미리보기: 누르면 잠깐 "동기화 중"으로 바뀌었다가 끝난다
+      const base = { connected: true, error: null };
+      if (syncCb) syncCb({ ...base, syncing: true, lastSyncAt: new Date().toISOString() });
+      setTimeout(() => syncCb && syncCb({ ...base, syncing: false, lastSyncAt: new Date().toISOString() }), 900);
+    },
+    onSyncStatus: (cb) => (syncCb = cb),
     onChange: (cb) => listeners.push(cb),
   };
 })();
