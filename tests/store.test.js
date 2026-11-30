@@ -121,3 +121,10 @@ test('저장은 임시 파일에 쓴 뒤 rename한다 (.tmp가 남지 않는다)
   const files = fs.readdirSync(path.dirname(f));
   assert.deepEqual(files, ['store.json']);
 });
+
+test('updateEvent로 start만 옮기면 일정 길이를 유지해 end도 같이 이동한다', () => {
+  const s = createStore(tmpFile());
+  const e = s.addEvent({ title: 'X', start: '2026-12-01T15:00:00+09:00', end: '2026-12-01T16:30:00+09:00' });
+  const u = s.updateEvent(e.id, { start: '2026-12-01T17:00:00+09:00' });
+  assert.equal(Date.parse(u.end) - Date.parse(u.start), 90 * 60000);
+});

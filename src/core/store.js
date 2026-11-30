@@ -123,7 +123,20 @@ function createStore(filePath, opts = {}) {
     updateEvent(id, patch) {
       const i = findIndex(data.events, id);
       const old = data.events[i];
-      const next = normalizeEvent({ ...patch }, old);
+      const input = { ...patch };
+      if (patch.start !== undefined && patch.end === undefined) {
+        // start만 옮기면 일정 길이를 유지한다
+        const duration = parseTime(old.end, '끝 시각') - parseTime(old.start, '시작 시각');
+        const shifted = parseTime(patch.start, '시작 시각') + duration;
+        if (old.allDay || patch.allDay) {
+          const d = new Date(shifted);
+          const pad = (n) => String(n).padStart(2, '0');
+          input.end = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        } else {
+          input.end = new Date(shifted).toISOString();
+        }
+      }
+      const next = normalizeEvent(input, old);
       if (patch.start !== undefined || patch.remindMinutes !== undefined) {
         if (patch.firedAt === undefined) next.firedAt = null;
       }
