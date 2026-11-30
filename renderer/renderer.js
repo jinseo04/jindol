@@ -42,6 +42,8 @@ function toCalendarEvent(e) {
     // FullCalendar의 종일 일정 end는 포함하지 않는 날짜(다음 날)다
     end: e.allDay ? addDays(e.end, 1) : e.end,
     allDay: e.allDay,
+    editable: !e.readOnly,
+    classNames: e.readOnly ? ['readonly'] : [],
     extendedProps: { raw: e },
   };
 }
@@ -115,7 +117,11 @@ function openDialog(ev) {
   $('ev-remind').value = String(ev.remindMinutes ?? 10);
   $('ev-notes').value = ev.notes || '';
   $('ev-error').hidden = true;
-  $('ev-delete').hidden = !editingId;
+  const readOnly = Boolean(ev.readOnly);
+  $('ev-delete').hidden = !editingId || readOnly;
+  $('ev-save').hidden = readOnly;
+  $('ev-readonly').hidden = !readOnly;
+  for (const el of $('event-form').querySelectorAll('input, select, textarea')) el.disabled = readOnly;
   dlg.showModal();
 }
 
@@ -159,7 +165,7 @@ $('ev-delete').addEventListener('click', async () => {
 
 function cleanError(err) {
   // IPC 오류 메시지에서 Electron 접두어를 제거한다
-  return String(err.message || err).replace(/^Error invoking remote method '[^']+': (\w+Error: )?/, '');
+  return String(err.message || err).replace(/^Error invoking remote method '[^']+': (\w*Error: )?/, '');
 }
 
 // ---------- 할 일 ----------
@@ -223,6 +229,48 @@ $('missed-ok').addEventListener('click', async () => {
   await window.app.clearMissed();
   renderMissed();
 });
+
+// ---------- Google 동기화 상태 ----------
+function timeAgo(iso) {
+  if (!iso) return '아직 동기화 안 함';
+  const min = Math.floor((Date.now() - Date.parse(iso)) / 60000);
+  return min < 1 ? '방금 동기화' : `${min}분 전 동기화`;
+}
+
+function renderSync(s) {
+  const bar = $('sync-bar');
+  bar.classList.toggle('error-state', Boolean(s.error));
+  let text;
+  if (!s.connected) text = s.error ? `Google: ${s.error}` : 'Google: 연결 안 됨 (폰 일정과 맞추려면 연결하세요)';
+  else if (s.syncing) text = 'Google: 동기화 중...';
+  else text = s.error ? `Google: ${s.error}` : `Google: 연결됨 · ${timeAgo(s.lastSyncAt)}`;
+  $('sync-text').textContent = text;
+  $('sync-connect').hidden = s.connected;
+  $('sync-now').hidden = !s.connected;
+  $('sync-now').disabled = s.syncing;
+  $('sync-disconnect').hidden = !s.connected;
+}
+
+let lastSync = { connected: false, syncing: false, lastSyncAt: null, error: null };
+function applySync(s) {
+  lastSync = s;
+  renderSync(s);
+}
+$('sync-connect').addEventListener('click', async () => {
+  $('sync-text').textContent = 'Google: 브라우저에서 로그인을 마쳐 주세요...';
+  try {
+    await window.app.connectGoogle();
+  } catch (err) {
+    applySync({ ...lastSync, connected: false, error: cleanError(err) });
+  }
+});
+$('sync-now').addEventListener('click', () => window.app.syncNow());
+$('sync-disconnect').addEventListener('click', () => {
+  if (confirm('Google 연결을 해제할까요? 앱에 있는 일정은 그대로 남아요.')) window.app.disconnectGoogle();
+});
+window.app.onSyncStatus(applySync);
+window.app.getSyncStatus().then(applySync);
+setInterval(() => renderSync(lastSync), 30000);
 
 // ---------- 시작 ----------
 function refreshAll() {

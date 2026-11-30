@@ -29,9 +29,9 @@ node cli.js delete-todo ID
 4. 일정을 추가하거나 수정한 뒤에는 제목, 날짜, 시각, 알림 시간을 한 줄로 알려줘요.
 5. "오늘 뭐 있지?"처럼 물으면 `list-events`(오늘 0시~내일 0시)와 `list-todos`를 함께 확인해서 시간순으로 정리해요.
 6. `앱을 켜 주세요`라는 오류가 나오면 그대로 사용자에게 전해요. `data/` 폴더의 파일을 직접 고치지 않아요.
-7. 이 앱은 반복 일정을 지원하지 않아요. 반복을 요청받으면 각 날짜마다 따로 추가할지 물어봐요.
+7. 이 앱은 반복 일정을 직접 만들지 못해요. 반복을 요청받으면 각 날짜마다 따로 추가할지 물어봐요. Google에서 가져온 반복 일정은 읽기 전용(`readOnly: true`)이라 수정·삭제할 수 없어요.
 
 ## 개발 메모
 
 - 코어 로직은 `src/core`, 로컬 API는 `src/server/api.js`, CLI는 `src/cli/run.js`에 있어요. `npm test`로 테스트해요.
-- 설계는 `docs/superpowers/specs/`, 계획은 `docs/superpowers/plans/`에 있어요. Google 캘린더 동기화(3단계)는 아직 만들지 않았어요.
+- 설계는 `docs/superpowers/specs/`, 계획은 `docs/superpowers/plans/`에 있어요. Google 캘린더 동기화는 `src/google/`에 있고 설정 방법은 `docs/google-setup.md`에 있어요.

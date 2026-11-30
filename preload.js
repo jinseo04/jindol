@@ -13,5 +13,10 @@ contextBridge.exposeInMainWorld('app', {
   deleteTodo: call('deleteTodo'),
   getMissed: call('getMissed'),
   clearMissed: call('clearMissed'),
+  getSyncStatus: call('getSyncStatus'),
+  connectGoogle: call('connectGoogle'),
+  disconnectGoogle: call('disconnectGoogle'),
+  syncNow: call('syncNow'),
+  onSyncStatus: (cb) => ipcRenderer.on('sync-status', (_e, status) => cb(status)),
   onChange: (cb) => ipcRenderer.on('data-changed', () => cb()),
 });
