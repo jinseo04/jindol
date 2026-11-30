@@ -37,6 +37,8 @@ function endOfDay(value) {
 
 function createStore(filePath, opts = {}) {
   const idGen = opts.idGen || (() => crypto.randomUUID());
+  const nowIso = () => (opts.now ? opts.now() : new Date()).toISOString();
+  const emptyData = () => ({ events: [], todos: [], pendingDeletes: [], syncState: { syncToken: null } });
   let data = load();
 
   function load() {
@@ -44,17 +46,32 @@ function createStore(filePath, opts = {}) {
     try {
       raw = fs.readFileSync(filePath, 'utf8');
     } catch (e) {
-      if (e.code === 'ENOENT') return { events: [], todos: [] };
+      if (e.code === 'ENOENT') return emptyData();
       throw e;
     }
     try {
       const parsed = JSON.parse(raw);
-      return { events: parsed.events || [], todos: parsed.todos || [] };
+      const loaded = emptyData();
+      loaded.events = (parsed.events || []).map(withSyncDefaults);
+      loaded.todos = parsed.todos || [];
+      loaded.pendingDeletes = parsed.pendingDeletes || [];
+      loaded.syncState = { syncToken: null, ...(parsed.syncState || {}) };
+      return loaded;
     } catch {
       fs.writeFileSync(filePath + '.bak', raw);
       fs.unlinkSync(filePath);
-      return { events: [], todos: [] };
+      return emptyData();
     }
+  }
+
+  function withSyncDefaults(e) {
+    return {
+      googleId: null,
+      syncedAt: null,
+      readOnly: false,
+      updatedAt: nowIso(),
+      ...e,
+    };
   }
 
   function save() {
@@ -86,6 +103,10 @@ function createStore(filePath, opts = {}) {
       remindMinutes: remind,
       notes: merged.notes || '',
       firedAt: merged.firedAt === undefined ? null : merged.firedAt,
+      googleId: existing ? existing.googleId : null,
+      syncedAt: existing ? existing.syncedAt : null,
+      readOnly: existing ? existing.readOnly : false,
+      updatedAt: nowIso(),
     };
   }
 
@@ -123,6 +144,7 @@ function createStore(filePath, opts = {}) {
     updateEvent(id, patch) {
       const i = findIndex(data.events, id);
       const old = data.events[i];
+      if (old.readOnly) throw new ValidationError('읽기 전용 일정이에요');
       const input = { ...patch };
       if (patch.start !== undefined && patch.end === undefined) {
         // start만 옮기면 일정 길이를 유지한다
@@ -146,7 +168,56 @@ function createStore(filePath, opts = {}) {
     },
     deleteEvent(id) {
       const i = findIndex(data.events, id);
+      const old = data.events[i];
+      if (old.readOnly) throw new ValidationError('읽기 전용 일정이에요');
+      if (old.googleId && !data.pendingDeletes.includes(old.googleId)) data.pendingDeletes.push(old.googleId);
       data.events.splice(i, 1);
+      save();
+    },
+    listPendingDeletes() {
+      return [...data.pendingDeletes];
+    },
+    clearPendingDelete(googleId) {
+      data.pendingDeletes = data.pendingDeletes.filter((g) => g !== googleId);
+      save();
+    },
+    getSyncState() {
+      return { ...data.syncState };
+    },
+    setSyncState(state) {
+      data.syncState = { ...data.syncState, ...state };
+      save();
+    },
+    upsertFromGoogle(g) {
+      const i = data.events.findIndex((e) => e.googleId === g.googleId);
+      const old = i === -1 ? null : data.events[i];
+      const next = {
+        id: old ? old.id : idGen(),
+        title: g.title,
+        start: g.start,
+        end: g.end,
+        allDay: Boolean(g.allDay),
+        remindMinutes: g.remindMinutes === undefined ? 10 : g.remindMinutes,
+        notes: g.notes || '',
+        firedAt: old && old.start === g.start && old.remindMinutes === g.remindMinutes ? old.firedAt : null,
+        googleId: g.googleId,
+        syncedAt: g.updatedAt,
+        readOnly: Boolean(g.readOnly),
+        updatedAt: g.updatedAt,
+      };
+      if (old) data.events[i] = next;
+      else data.events.push(next);
+      save();
+      return next;
+    },
+    markSynced(id, { googleId, syncedAt }) {
+      const i = findIndex(data.events, id);
+      data.events[i] = { ...data.events[i], googleId, syncedAt };
+      save();
+      return data.events[i];
+    },
+    removeLocal(googleId) {
+      data.events = data.events.filter((e) => e.googleId !== googleId);
       save();
     },
     listTodos({ includeDone = false } = {}) {
