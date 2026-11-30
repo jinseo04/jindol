@@ -33,6 +33,13 @@ if (!app.requestSingleInstanceLock()) {
   app.on('window-all-closed', () => {});
 }
 
+// 문제가 생겼을 때 원인을 볼 수 있게 data/app.log에 짧게 남긴다
+function logLine(msg) {
+  try {
+    fs.appendFileSync(path.join(DATA_DIR, 'app.log'), `${new Date().toISOString()} ${msg}\n`);
+  } catch {}
+}
+
 function showWindow() {
   if (!win) return;
   if (win.isMinimized()) win.restore();
@@ -163,5 +170,8 @@ async function start() {
   createWindow();
   createTray();
   createReminderEngine({ store, notify: notifyUser }).start();
+  logLine(
+    `시작: Google 연결=${google.getStatus().connected}, 암호화 사용 가능=${safeStorage.isEncryptionAvailable()}, 토큰 파일=${fs.existsSync(path.join(DATA_DIR, 'google-token.json'))}`
+  );
   google.start();
 }

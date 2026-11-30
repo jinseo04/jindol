@@ -1,3 +1,4 @@
+const fs = require('node:fs');
 const path = require('node:path');
 const { createGoogleClient, AuthError } = require('./client');
 const oauth = require('./oauth');
@@ -42,6 +43,10 @@ function createGoogleService({
   let syncing = null;
   let lastSyncAt = null;
   let error = null;
+  if (!tokens && fs.existsSync(path.join(dataDir, 'google-token.json'))) {
+    // 파일은 있는데 읽을 수 없다 (예: 다른 방식으로 암호화됐거나 손상됨)
+    error = '저장된 Google 로그인 정보를 읽을 수 없어요. 다시 연결해 주세요';
+  }
   let interval = null;
   let debounce = null;
 

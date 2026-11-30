@@ -161,3 +161,17 @@ test('앱을 다시 시작해도 저장된 토큰으로 연결 상태를 이어�
   b.stop();
   a.service.stop();
 });
+
+test('저장된 토큰 파일을 읽을 수 없으면 연결 안 됨으로 시작하고 다시 연결하라고 알린다', () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'svc-bad-'));
+  fs.writeFileSync(path.join(dataDir, 'google-token.json'), 'garbage-not-decryptable');
+  const store = createStore(path.join(dataDir, 'store.json'));
+  const service = createGoogleService({
+    store, dataDir, crypto: fakeCrypto(), openUrl: async () => {}, onStatus: () => {}, onDataChanged: () => {},
+    deps: {}, syncIntervalMs: 1e9, debounceMs: 20,
+  });
+  const s = service.getStatus();
+  assert.equal(s.connected, false);
+  assert.match(s.error, /다시 연결/);
+  service.stop();
+});
