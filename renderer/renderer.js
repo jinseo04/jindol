@@ -76,7 +76,7 @@ const calendar = new FullCalendar.Calendar($('calendar'), {
   headerToolbar: {
     left: 'prev,next today',
     center: 'title',
-    right: 'dayGridMonth,timeGridWeek,timeGridDay',
+    right: '',
   },
   editable: true,
   nowIndicator: true,
